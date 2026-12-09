@@ -10,6 +10,7 @@ h1{font-size:26px}
 label{display:block;margin-top:14px;font-weight:600}
 input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
 button{margin-top:20px;width:100%;padding:12px;background:#2563eb;color:#fff;border:0;border-radius:10px;font-size:17px}
+button.small{margin-top:10px;background:#fff;color:#2563eb;border:1px solid #2563eb}
 .card{background:#fff;border-radius:16px;padding:20px;margin-top:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
 .big{font-size:26px;font-weight:700}
 .red{color:#dc2626}
@@ -19,6 +20,12 @@ button{margin-top:20px;width:100%;padding:12px;background:#2563eb;color:#fff;bor
 <body>
 <h1>亚马逊利润计算器 🇨🇦</h1>
 <p>加拿大站，加元。先填成本，再选活动，算每件还赚多少。</p>
+
+<label>SKU 名称<input id="skuName" type="text" placeholder="比如 UHXM024"></label>
+<button class="small" onclick="saveSku()">保存当前 SKU</button>
+<label>已保存的 SKU
+<select id="skuList" onchange="loadSku()"><option value="">-- 请选择 --</option></select></label>
+<button class="small" onclick="delSku()">删除选中的 SKU</button>
 
 <label>售价 CA$<input id="price" type="number" value="199.99"></label>
 <label>采购成本 CA$<input id="cost" type="number" value="100"></label>
@@ -43,6 +50,29 @@ button{margin-top:20px;width:100%;padding:12px;background:#2563eb;color:#fff;bor
 <div class="card" id="out"></div>
 
 <script>
+function getSkus(){try{return JSON.parse(localStorage.getItem('skus')||'{}')}catch(e){return{}}}
+function refreshList(){
+  const skus=getSkus();const list=document.getElementById('skuList');
+  const cur=list.value;list.innerHTML='<option value="">-- 请选择 --</option>';
+  Object.keys(skus).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;list.appendChild(o)});
+  if(skus[cur]) list.value=cur;
+}
+function readInputs(){return{price:document.getElementById('price').value,cost:document.getElementById('cost').value,ship:document.getElementById('ship').value,fee:document.getElementById('fee').value,fba:document.getElementById('fba').value,ad:document.getElementById('ad').value,type:document.getElementById('type').value,off:document.getElementById('off').value,dealPrice:document.getElementById('dealPrice').value,actFee:document.getElementById('actFee').value}}
+function fillInputs(d){['price','cost','ship','fee','fba','ad','type','off','dealPrice','actFee'].forEach(k=>{document.getElementById(k).value=d[k]})}
+function saveSku(){
+  const name=document.getElementById('skuName').value.trim();
+  if(!name){alert('先填 SKU 名称');return}
+  const skus=getSkus();skus[name]=readInputs();localStorage.setItem('skus',JSON.stringify(skus));refreshList();document.getElementById('skuList').value=name;alert('已保存 '+name);
+}
+function loadSku(){
+  const name=document.getElementById('skuList').value;if(!name)return;
+  const d=getSkus()[name];if(!d)return;
+  document.getElementById('skuName').value=name;fillInputs(d);calc();
+}
+function delSku(){
+  const name=document.getElementById('skuList').value;if(!name){alert('先选一个 SKU');return}
+  const skus=getSkus();delete skus[name];localStorage.setItem('skus',JSON.stringify(skus));refreshList();alert('已删除 '+name);
+}
 function calc(){
   const price=+document.getElementById('price').value||0;
   const cost=+document.getElementById('cost').value||0;
@@ -68,7 +98,7 @@ function calc(){
     '利润率：<span class="'+(margin<15?'red':'green')+'">'+margin.toFixed(1)+'%</span>'+
     (margin<15?'<br><span class="red">低于 15%，要小心</span>':'<br><span class="green">在 15% 以上，可以做</span>');
 }
-calc();
+refreshList();calc();
 </script>
 </body>
 </html>
