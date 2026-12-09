@@ -5,35 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>亚马逊利润计算器（加拿大站）</title>
 <style>
-body{font-family:system-ui;max-width:640px;margin:0 auto;padding:24px 20px;line-height:1.8;color:#222;background:#f6f6f4}
-h1{font-size:26px}
-label{display:block;margin-top:14px;font-weight:600}
-input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
-button{margin-top:20px;width:100%;padding:12px;background:#2563eb;color:#fff;border:0;border-radius:10px;font-size:17px}
-button.small{margin-top:10px;background:#fff;color:#2563eb;border:1px solid #2563eb}
-.card{background:#fff;border-radius:16px;padding:20px;margin-top:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.big{font-size:26px;font-weight:700}
-.red{color:#dc2626}
-.green{color:#16a34a}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:20px 16px 40px;line-height:1.6;color:#1f2937;background:#eef2f7}
+.wrap{max-width:640px;margin:0 auto}
+header{text-align:center;margin:8px 0 20px}
+header h1{font-size:28px;margin:0}
+header p{color:#6b7280;margin:6px 0 0}
+.card{background:#fff;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.card h2{font-size:17px;margin:0 0 4px;padding-left:10px;border-left:4px solid #2563eb}
+.card .sub{color:#6b7280;font-size:13px;margin:0 0 8px}
+label{display:block;margin-top:14px;font-size:14px;font-weight:600;color:#374151}
+input,select{width:100%;padding:11px 12px;margin-top:6px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid #2563eb;border-color:#2563eb}
+button{width:100%;padding:13px;margin-top:16px;background:#2563eb;color:#fff;border:0;border-radius:12px;font-size:17px;font-weight:600}
+button.small{margin-top:10px;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.result{background:#111827;color:#fff;border-radius:18px;padding:22px;margin-top:16px}
+.result .label{color:#9ca3af;font-size:14px}
+.result .big{font-size:32px;font-weight:800;margin:4px 0}
+.result .line{border-top:1px solid #374151;margin-top:14px;padding-top:12px;color:#d1d5db}
+.red{color:#f87171}
+.green{color:#4ade80}
 </style>
 </head>
 <body>
+<div class="wrap">
+<header>
 <h1>亚马逊利润计算器 🇨🇦</h1>
-<p>加拿大站，加元。先填成本，再选活动，算每件还赚多少。</p>
+<p>加拿大站 · 加元 · 参加活动前先算一遍</p>
+</header>
 
+<div class="card">
+<h2>我的 SKU</h2>
+<p class="sub">保存后下次点一下就自动填数字</p>
 <label>SKU 名称<input id="skuName" type="text" placeholder="比如 UHXM024"></label>
 <button class="small" onclick="saveSku()">保存当前 SKU</button>
 <label>已保存的 SKU
 <select id="skuList" onchange="loadSku()"><option value="">-- 请选择 --</option></select></label>
 <button class="small" onclick="delSku()">删除选中的 SKU</button>
+</div>
 
+<div class="card">
+<h2>产品成本</h2>
+<p class="sub">填这个产品本身的数字</p>
 <label>售价 CA$<input id="price" type="number" value="199.99"></label>
+<div class="row">
 <label>采购成本 CA$<input id="cost" type="number" value="100"></label>
 <label>头程 CA$<input id="ship" type="number" value="10"></label>
+</div>
+<div class="row">
 <label>亚马逊佣金 %<input id="fee" type="number" value="15"></label>
 <label>FBA 配送费 CA$<input id="fba" type="number" value="17"></label>
+</div>
 <label>平均每单广告花费 CA$<input id="ad" type="number" value="5.14"></label>
+</div>
 
+<div class="card">
+<h2>参加活动</h2>
+<p class="sub">不参加就选“不参加活动”</p>
 <label>活动
 <select id="type">
 <option value="none">不参加活动</option>
@@ -44,10 +74,12 @@ button.small{margin-top:10px;background:#fff;color:#2563eb;border:1px solid #256
 <label>折扣 %（优惠券 / 价格折扣填，秒杀填 0）<input id="off" type="number" value="5"></label>
 <label>秒杀 / Z划算活动价 CA$（只在选秒杀时填）<input id="dealPrice" type="number" value="0"></label>
 <label>每单活动费用 CA$（比如券的手续费）<input id="actFee" type="number" value="0"></label>
+</div>
 
 <button onclick="calc()">算一下</button>
 
-<div class="card" id="out"></div>
+<div class="result" id="out"></div>
+</div>
 
 <script>
 function getSkus(){try{return JSON.parse(localStorage.getItem('skus')||'{}')}catch(e){return{}}}
@@ -92,11 +124,11 @@ function calc(){
   const margin=sale>0?profit/sale*100:0;
   const oldProfit=price-cost-ship-price*fee/100-fba-ad;
   document.getElementById('out').innerHTML=
-    '活动价：CA$'+sale.toFixed(2)+'<br>'+
-    '原价单件利润：CA$'+oldProfit.toFixed(2)+'<br>'+
-    '<span class="big">活动后单件利润：CA$'+profit.toFixed(2)+'</span><br>'+
-    '利润率：<span class="'+(margin<15?'red':'green')+'">'+margin.toFixed(1)+'%</span>'+
-    (margin<15?'<br><span class="red">低于 15%，要小心</span>':'<br><span class="green">在 15% 以上，可以做</span>');
+    '<div class="label">活动价 CA$'+sale.toFixed(2)+' · 原价单件利润 CA$'+oldProfit.toFixed(2)+'</div>'+
+    '<div class="label" style="margin-top:10px">活动后单件利润</div>'+
+    '<div class="big">CA$'+profit.toFixed(2)+'</div>'+
+    '<div class="line">利润率：<span class="'+(margin<15?'red':'green')+'">'+margin.toFixed(1)+'%</span><br>'+
+    (margin<15?'<span class="red">低于 15%，要小心</span>':'<span class="green">在 15% 以上，可以做</span>')+'</div>';
 }
 refreshList();calc();
 </script>
