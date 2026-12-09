@@ -77,6 +77,7 @@ th{color:#6b7280}
 <label>折扣 %（优惠券 / 价格折扣填，秒杀填 0）<input id="off" type="number" value="5"></label>
 <label>秒杀 / Z划算活动价 CA$（只在选秒杀时填）<input id="dealPrice" type="number" value="0"></label>
 <label>每单活动费用 CA$（比如券的手续费）<input id="actFee" type="number" value="0"></label>
+<label>活动总费用 CA$（报名费等，没有就填 0）<input id="totalFee" type="number" value="0"></label>
 </div>
 
 <button onclick="calc()">算一下</button>
@@ -99,8 +100,8 @@ function refreshList(){
   Object.keys(skus).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;list.appendChild(o)});
   if(skus[cur]) list.value=cur;
 }
-function readInputs(){return{price:document.getElementById('price').value,cost:document.getElementById('cost').value,ship:document.getElementById('ship').value,fee:document.getElementById('fee').value,fba:document.getElementById('fba').value,ad:document.getElementById('ad').value,type:document.getElementById('type').value,off:document.getElementById('off').value,dealPrice:document.getElementById('dealPrice').value,actFee:document.getElementById('actFee').value}}
-function fillInputs(d){['price','cost','ship','fee','fba','ad','type','off','dealPrice','actFee'].forEach(k=>{document.getElementById(k).value=d[k]})}
+function readInputs(){return{price:document.getElementById('price').value,cost:document.getElementById('cost').value,ship:document.getElementById('ship').value,fee:document.getElementById('fee').value,fba:document.getElementById('fba').value,ad:document.getElementById('ad').value,type:document.getElementById('type').value,off:document.getElementById('off').value,dealPrice:document.getElementById('dealPrice').value,actFee:document.getElementById('actFee').value,totalFee:document.getElementById('totalFee').value}}
+function fillInputs(d){['price','cost','ship','fee','fba','ad','type','off','dealPrice','actFee','totalFee'].forEach(k=>{if(d[k]!==undefined) document.getElementById(k).value=d[k]})}
 function saveSku(){
   const name=document.getElementById('skuName').value.trim();
   if(!name){alert('先填 SKU 名称');return}
@@ -126,13 +127,19 @@ function calcOne(d){
 }
 function calc(){
   const d=readInputs();const r=calcOne(d);
+  const totalFee=+d.totalFee||0;
   const oldProfit=(+d.price||0)-(+d.cost||0)-(+d.ship||0)-(+d.price||0)*(+d.fee||0)/100-(+d.fba||0)-(+d.ad||0);
+  let back='';
+  if(totalFee>0){
+    if(r.profit>0) back='<br>活动总费用 CA$'+totalFee.toFixed(2)+'，卖 '+Math.ceil(totalFee/r.profit)+' 件回本';
+    else back='<br><span class="red">单件利润是负的，卖多少都回不了本</span>';
+  }
   document.getElementById('out').innerHTML=
     '<div class="label">活动价 CA$'+r.sale.toFixed(2)+' · 原价单件利润 CA$'+oldProfit.toFixed(2)+'</div>'+
     '<div class="label" style="margin-top:10px">活动后单件利润</div>'+
     '<div class="big">CA$'+r.profit.toFixed(2)+'</div>'+
     '<div class="line">利润率：<span class="'+(r.margin<15?'red':'green')+'">'+r.margin.toFixed(1)+'%</span><br>'+
-    (r.margin<15?'<span class="red">低于 15%，要小心</span>':'<span class="green">在 15% 以上，可以做</span>')+'</div>';
+    (r.margin<15?'<span class="red">低于 15%，要小心</span>':'<span class="green">在 15% 以上，可以做</span>')+back+'</div>';
 }
 function compareSkus(){
   const skus=getSkus();const names=Object.keys(skus);
