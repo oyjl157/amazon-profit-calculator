@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亚马逊利润计算器（加拿大站）</title>
+<style>
+body{font-family:system-ui;max-width:640px;margin:0 auto;padding:24px 20px;line-height:1.8;color:#222;background:#f6f6f4}
+h1{font-size:26px}
+label{display:block;margin-top:14px;font-weight:600}
+input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{margin-top:20px;width:100%;padding:12px;background:#2563eb;color:#fff;border:0;border-radius:10px;font-size:17px}
+.card{background:#fff;border-radius:16px;padding:20px;margin-top:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.big{font-size:26px;font-weight:700}
+.red{color:#dc2626}
+.green{color:#16a34a}
+</style>
+</head>
+<body>
+<h1>亚马逊利润计算器 🇨🇦</h1>
+<p>加拿大站，加元。先填成本，再选活动，算每件还赚多少。</p>
+
+<label>售价 CA$<input id="price" type="number" value="199.99"></label>
+<label>采购成本 CA$<input id="cost" type="number" value="100"></label>
+<label>头程 CA$<input id="ship" type="number" value="10"></label>
+<label>亚马逊佣金 %<input id="fee" type="number" value="15"></label>
+<label>FBA 配送费 CA$<input id="fba" type="number" value="17"></label>
+<label>平均每单广告花费 CA$<input id="ad" type="number" value="5.14"></label>
+
+<label>活动
+<select id="type">
+<option value="none">不参加活动</option>
+<option value="coupon" selected>优惠券</option>
+<option value="discount">价格折扣</option>
+<option value="deal">秒杀 / Z划算（直接填活动价）</option>
+</select></label>
+<label>折扣 %（优惠券 / 价格折扣填，秒杀填 0）<input id="off" type="number" value="5"></label>
+<label>秒杀 / Z划算活动价 CA$（只在选秒杀时填）<input id="dealPrice" type="number" value="0"></label>
+<label>每单活动费用 CA$（比如券的手续费）<input id="actFee" type="number" value="0"></label>
+
+<button onclick="calc()">算一下</button>
+
+<div class="card" id="out"></div>
+
+<script>
+function calc(){
+  const price=+document.getElementById('price').value||0;
+  const cost=+document.getElementById('cost').value||0;
+  const ship=+document.getElementById('ship').value||0;
+  const fee=+document.getElementById('fee').value||0;
+  const fba=+document.getElementById('fba').value||0;
+  const ad=+document.getElementById('ad').value||0;
+  const type=document.getElementById('type').value;
+  const off=+document.getElementById('off').value||0;
+  const dealPrice=+document.getElementById('dealPrice').value||0;
+  const actFee=+document.getElementById('actFee').value||0;
+  let sale=price;
+  if(type==='coupon'||type==='discount') sale=price*(1-off/100);
+  if(type==='deal'&&dealPrice>0) sale=dealPrice;
+  const commission=sale*fee/100;
+  const profit=sale-cost-ship-commission-fba-ad-actFee;
+  const margin=sale>0?profit/sale*100:0;
+  const oldProfit=price-cost-ship-price*fee/100-fba-ad;
+  document.getElementById('out').innerHTML=
+    '活动价：CA$'+sale.toFixed(2)+'<br>'+
+    '原价单件利润：CA$'+oldProfit.toFixed(2)+'<br>'+
+    '<span class="big">活动后单件利润：CA$'+profit.toFixed(2)+'</span><br>'+
+    '利润率：<span class="'+(margin<15?'red':'green')+'">'+margin.toFixed(1)+'%</span>'+
+    (margin<15?'<br><span class="red">低于 15%，要小心</span>':'<br><span class="green">在 15% 以上，可以做</span>');
+}
+calc();
+</script>
+</body>
+</html>
